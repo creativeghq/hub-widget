@@ -2,6 +2,17 @@ import SwiftUI
 import AppKit
 import WidgetKit
 
+private struct PreviewFamilyKey: EnvironmentKey {
+    static let defaultValue = WidgetFamily.systemLarge
+}
+
+extension EnvironmentValues {
+    var previewFamily: WidgetFamily {
+        get { self[PreviewFamilyKey.self] }
+        set { self[PreviewFamilyKey.self] = newValue }
+    }
+}
+
 /// Every section flagged at once: the most the attention list ever has to hold.
 private let crowded: Pulse? = {
     func metric(_ key: String, _ label: String) -> [String: Any] {
@@ -37,7 +48,7 @@ private struct Sheet: View {
         entry.drill = drill
         entry.only = only
         return OverviewView(entry: entry)
-            .environment(\.widgetFamily, family)
+            .environment(\.previewFamily, family)
             .padding(16)
             .frame(width: size.width, height: size.height)
             .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.fill.tertiary))

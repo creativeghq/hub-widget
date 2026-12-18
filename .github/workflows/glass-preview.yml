@@ -18,8 +18,10 @@ jobs:
         run: |
           swiftc -parse-as-library -o render Shared/*.swift HubWidgetExtension/Glass.swift scripts/render_glass.swift
           ./render
-          swiftc -parse-as-library -o render-widgets Shared/*.swift \
-            $(ls HubWidgetExtension/*.swift | grep -v HubWidgets.swift) scripts/render_widgets.swift
+          # widgetFamily is read-only outside WidgetKit, so the preview copy reads a settable twin.
+          cp -R HubWidgetExtension preview && rm preview/HubWidgets.swift
+          sed -i '' 's/\\.widgetFamily/\\.previewFamily/' preview/*.swift
+          swiftc -parse-as-library -o render-widgets Shared/*.swift preview/*.swift scripts/render_widgets.swift
           ./render-widgets
       - uses: actions/upload-artifact@v4
         with:
