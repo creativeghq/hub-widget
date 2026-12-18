@@ -107,6 +107,17 @@ struct AttentionGroup: Equatable, Identifiable {
     }
 }
 
+/// The overview's zoom key for the attention list: `attention`, or `attention.8` to start at the ninth figure.
+enum AttentionPage {
+    static func key(from offset: Int = 0) -> String { offset > 0 ? "attention.\(offset)" : "attention" }
+
+    /// Where the list starts, or nil when the widget is not zoomed into it.
+    static func offset(of drill: String?) -> Int? {
+        guard let parts = drill?.split(separator: "."), parts.first == "attention" else { return nil }
+        return parts.count > 1 ? max(0, Int(parts[1]) ?? 0) : 0
+    }
+}
+
 /// One flagged figure as a row of its own.
 struct AttentionFigure: Equatable, Identifiable {
     let section: PulseSection

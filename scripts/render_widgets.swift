@@ -63,13 +63,13 @@ private struct Sheet: View {
 
     var body: some View {
         let sample = SamplePulse.value
-        let open = DrillState.attention
+        let open = AttentionPage.key()
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 16) {
                 widget(sample, .systemMedium, drill: nil)
                 widget(sample, .systemMedium, drill: open)
                 widget(crowded, .systemMedium, drill: open)
-                widget(sample, .systemMedium, drill: open, only: ["projects"])
+                widget(crowded, .systemMedium, drill: AttentionPage.key(from: 6))
             }
             HStack(alignment: .top, spacing: 16) {
                 widget(sample, .systemLarge, drill: nil)
@@ -81,6 +81,7 @@ private struct Sheet: View {
                 widget(sample, .systemExtraLarge, drill: open)
                 widget(crowded, .systemExtraLarge, drill: open)
             }
+            widget(sample, .systemMedium, drill: open, only: ["projects"])
         }
         .padding(24)
         .background(scheme == .dark ? Color(red: 0.10, green: 0.10, blue: 0.20) : Color(red: 0.75, green: 0.83, blue: 0.92))

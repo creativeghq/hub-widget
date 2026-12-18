@@ -69,8 +69,8 @@ struct OverviewView: View {
     var body: some View {
         if entry.pulse == nil {
             MessageView.forMissing(entry)
-        } else if entry.drill == DrillState.attention {
-            AttentionView(entry: entry, accent: accent)
+        } else if let offset = AttentionPage.offset(of: entry.drill) {
+            AttentionView(entry: entry, accent: accent, offset: offset)
         } else if let key = entry.drill, let section = entry.pulse?.section(key) {
             DrillView(entry: entry, section: section, accent: accent)
         } else {
@@ -114,7 +114,7 @@ struct OverviewView: View {
             if n == 0 {
                 Label("All clear", systemImage: "checkmark.circle").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             } else {
-                Button(intent: OpenSectionIntent(section: DrillState.attention)) { AttentionChip(count: n) }
+                Button(intent: OpenSectionIntent(section: AttentionPage.key())) { AttentionChip(count: n) }
                     .buttonStyle(.plain)
             }
         }
@@ -260,9 +260,12 @@ struct AttentionView: View {
     @Environment(\.widgetFamily) private var family
     let entry: PulseEntry
     let accent: Color
+    var offset = 0
 
     private var groups: [AttentionGroup] { entry.visibleSections.attentionGroups }
     private var figures: [AttentionFigure] { entry.visibleSections.attentionFigures }
+    private var start: Int { offset < figures.count ? offset : 0 }
+    private var page: [AttentionFigure] { Array(figures.dropFirst(start)) }
     private var unread: [String] { entry.visibleSections.filter(\.failed).map(\.title) }
     private var columns: Int { family == .systemExtraLarge ? 2 : 1 }
 
@@ -273,6 +276,12 @@ struct AttentionView: View {
                     HeaderChip(text: "All", symbol: "chevron.left", accent: accent)
                 }
                 .buttonStyle(.plain)
+                if start > 0 {
+                    Button(intent: OpenSectionIntent(section: AttentionPage.key())) {
+                        HeaderChip(text: "First", symbol: "chevron.left.2", accent: accent)
+                    }
+                    .buttonStyle(.plain)
+                }
                 Text("Needs Attention").font(.subheadline.weight(.semibold)).lineLimit(1)
                 Spacer(minLength: 4)
                 if !figures.isEmpty {
@@ -291,13 +300,16 @@ struct AttentionView: View {
         if figures.isEmpty {
             Label("Nothing needs attention right now.", systemImage: "checkmark.circle")
                 .font(.caption).foregroundStyle(.secondary)
-        } else if family == .systemMedium {
+        } else if family == .systemMedium || start > 0 {
             ViewThatFits(in: .vertical) {
-                grid(figures, columns: 1)
-                grid(figures, columns: 2)
-                grid(figures, columns: 3, spacing: 3)
-                shortened(columns: 3, rows: 3)
-                shortened(columns: 3, rows: 2)
+                grid(page, columns: 1)
+                grid(page, columns: 2)
+                grid(page, columns: 2, spacing: 2)
+                shortened(rows: 5)
+                shortened(rows: 4)
+                shortened(rows: 3)
+                shortened(rows: 2)
+                shortened(rows: 1)
             }
         } else {
             ViewThatFits(in: .vertical) {
@@ -309,8 +321,9 @@ struct AttentionView: View {
                 panels(records: 2)
                 panels(records: 1)
                 panels(records: 0)
-                grid(figures, columns: 2)
-                shortened(columns: 2, rows: 5)
+                grid(page, columns: 2)
+                shortened(rows: 6)
+                shortened(rows: 4)
             }
         }
     }
@@ -327,15 +340,21 @@ struct AttentionView: View {
         }
     }
 
-    private func shortened(columns: Int, rows: Int) -> some View {
-        let shown = Array(figures.prefix(columns * rows))
+    private func shortened(rows: Int) -> some View {
+        let shown = Array(page.prefix(2 * rows))
+        let next = start + shown.count
         return VStack(alignment: .leading, spacing: 3) {
-            grid(shown, columns: columns, spacing: 3)
-            if figures.count > shown.count {
-                Link(destination: HubStore.widgetLink("/")) {
-                    Label("+\(figures.count - shown.count) more in Hub", systemImage: "arrow.up.right")
-                        .font(.caption2.weight(.medium)).foregroundStyle(accent)
+            grid(shown, columns: 2, spacing: 2)
+            if figures.count > next {
+                Button(intent: OpenSectionIntent(section: AttentionPage.key(from: next))) {
+                    HStack(spacing: 4) {
+                        Text("+\(figures.count - next) more")
+                        Image(systemName: "chevron.right")
+                    }
+                    .font(.caption2.weight(.semibold)).foregroundStyle(accent)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
         }
     }

@@ -187,6 +187,13 @@ final class PulseTests: XCTestCase {
         XCTAssertEqual([crm].attentionGroups.first?.items.map(\.title), ["Maria", "Eleni"])
     }
 
+    func testTheAttentionListPages() {
+        XCTAssertEqual(AttentionPage.offset(of: AttentionPage.key()), 0)
+        XCTAssertEqual(AttentionPage.offset(of: AttentionPage.key(from: 6)), 6)
+        XCTAssertNil(AttentionPage.offset(of: "finance"))
+        XCTAssertNil(AttentionPage.offset(of: nil))
+    }
+
     func testRecordsAreSharedBetweenTheFlaggedSections() throws {
         let metric = #""metrics":[{"key":"n","label":"N","value":3,"kind":"count","tone":"attention"}]"#
         func items(_ n: Int) -> String {
