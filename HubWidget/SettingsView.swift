@@ -85,6 +85,14 @@ struct SettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
+            Section {
+                Step(n: 4, title: "Use Quick Fill",
+                     text: "Put your cursor in any field, in any app. Click the Hub icon in the top bar, choose Quick Fill, search, and click a line or a template.")
+                Button("Allow it to fill for you…") { Paster.askPermission() }
+                Text("Without this permission a click copies the text and you press ⌘V. macOS lists it under Privacy & Security → Accessibility, and may ask for it again after an update.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             if let pulse = model.pulse {
                 Section("Preview — \(pulse.workspace?.name ?? "")") {
                     PreviewList(pulse: pulse)

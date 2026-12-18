@@ -6,6 +6,11 @@ and opens the right page in the web app when you click a figure.
 
 ![Build](https://github.com/creativeghq/hub-widget/actions/workflows/build.yml/badge.svg)
 
+## What's new in 1.4.13
+
+- **New: Quick Fill in the top bar.** A second tab next to Notifications: search your knowledge base
+  and templates, click, and the text goes where your cursor was, in any app or website.
+
 ## What's new in 1.4.12
 
 - **Fixed: "needs attention" did nothing when clicked.** It now opens a list of everything that is
@@ -96,6 +101,11 @@ month's figures, a 14-day sales chart and your top customers.
   and everything else your notification bell gets. Clicking one opens the record. The platform's
   Flows decide what you are notified about, so an admin can pause or edit a notification in one
   place for everyone.
+- **Quick Fill.** The second tab of the top bar panel searches the knowledge base and your message
+  templates, and a click fills the field your cursor was in, in any app. macOS asks for one
+  permission (Privacy & Security → Accessibility); without it the text is copied and you press ⌘V.
+  The app has no Apple developer signature, so an update can reset that permission: click **Allow**,
+  remove Hub Widget from the list with −, and click **Allow** again.
 - **Designs change without reinstalling.** Section order, how much each size shows, the accent
   colour and an optional banner line come from the platform (`widget_layouts`) and reach every
   widget on its next refresh.

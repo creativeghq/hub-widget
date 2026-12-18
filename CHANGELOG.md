@@ -2,6 +2,16 @@
 
 Newest first. Each release's GitHub page opens with its entry from this file.
 
+## 1.4.13 — 18 Dec 2026
+
+- **New: Quick Fill in the top bar.** The panel now has two tabs, **Notifications** and **Quick Fill**.
+  Put your cursor in any field, in any app or website, open Quick Fill, search your knowledge base or
+  templates, and click: the text goes where your cursor was. Your clipboard is put back afterwards.
+- **Templates on the Mac.** Add, edit, share and delete them here. They are the same templates as in
+  the Inbox.
+- **One permission to allow.** macOS asks once, under Privacy & Security → Accessibility. Without it,
+  a click copies the text and you press ⌘V. An update can reset it; the panel tells you if it did.
+
 ## 1.4.12 — 18 Dec 2026
 
 - **Fixed: "needs attention" did nothing when clicked.** It now opens a list of everything that is

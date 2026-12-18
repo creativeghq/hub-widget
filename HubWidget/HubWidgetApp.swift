@@ -17,6 +17,7 @@ struct HubWidgetApp: App {
 }
 
 enum PanelMode { case home, newLead }
+enum PanelTab: String { case notifications, quickFill }
 
 /// Lives in the menu bar: shows platform notifications as native macOS banners, opens links the
 /// widget hands it, keeps itself up to date, and hosts the setup window.
@@ -24,6 +25,10 @@ enum PanelMode { case home, newLead }
 final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject, UNUserNotificationCenterDelegate {
     @Published var unread = 0 { didSet { updateIcon() } }
     @Published var panelMode = PanelMode.home
+    @Published var panelTab = PanelTab(rawValue: UserDefaults.standard.string(forKey: "panelTab") ?? "") ?? .notifications {
+        didSet { UserDefaults.standard.set(panelTab.rawValue, forKey: "panelTab") }
+    }
+    let quickFill = QuickFillModel()
     @Published var recent: [PlatformNotification] = []
     @Published var lastError: String?
 
@@ -99,6 +104,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject, UNUs
     func openPanel(_ mode: PanelMode) {
         panelMode = mode
         guard let button = statusItem?.button else { return }
+        // Read before this app comes to the front: it is where Quick Fill puts the text.
+        if !popover.isShown { quickFill.noteTarget(NSWorkspace.shared.frontmostApplication) }
         NSApp.activate(ignoringOtherApps: true)
         if !popover.isShown { popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY) }
         popover.contentViewController?.view.window?.makeKey()
@@ -216,7 +223,7 @@ struct PanelView: View {
             case .newLead: QuickLeadView(delegate: delegate) { delegate.closePanel() }.frame(height: 560)
             }
         }
-        .frame(width: 340)
+        .frame(width: 360)
     }
 
     private var home: some View {
@@ -227,8 +234,35 @@ struct PanelView: View {
                 Button { delegate.openPanel(.newLead) } label: { Label("New lead", systemImage: "plus") }
                     .keyboardShortcut("l")
             }
+            .padding([.horizontal, .top], 12)
+            Picker("Show", selection: $delegate.panelTab) {
+                Text(delegate.unread > 0 ? "Notifications (\(delegate.unread))" : "Notifications").tag(PanelTab.notifications)
+                Text("Quick Fill").tag(PanelTab.quickFill)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
             .padding(12)
             Divider()
+            switch delegate.panelTab {
+            case .notifications: notifications
+            case .quickFill: QuickFillView(model: delegate.quickFill, delegate: delegate).frame(height: 440)
+            }
+            Divider()
+            HStack(spacing: 14) {
+                Button("Open platform") { NSWorkspace.shared.open(URL(string: HubStore.appBase)!); delegate.closePanel() }
+                Button("Settings…") { delegate.closePanel(); delegate.showSetup() }
+                Button("Updates…") { delegate.closePanel(); delegate.updater.checkForUpdates(nil) }
+                Spacer()
+                Button("Quit") { NSApp.terminate(nil) }
+            }
+            .buttonStyle(.link)
+            .font(.caption)
+            .padding(12)
+        }
+    }
+
+    private var notifications: some View {
+        VStack(alignment: .leading, spacing: 0) {
             if delegate.recent.isEmpty {
                 Text("No new notifications").font(.callout).foregroundStyle(.secondary).padding(12)
             } else {
@@ -256,17 +290,6 @@ struct PanelView: View {
             if let error = delegate.lastError {
                 Text(error).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 12).padding(.bottom, 6)
             }
-            Divider()
-            HStack(spacing: 14) {
-                Button("Open platform") { NSWorkspace.shared.open(URL(string: HubStore.appBase)!); delegate.closePanel() }
-                Button("Settings…") { delegate.closePanel(); delegate.showSetup() }
-                Button("Updates…") { delegate.closePanel(); delegate.updater.checkForUpdates(nil) }
-                Spacer()
-                Button("Quit") { NSApp.terminate(nil) }
-            }
-            .buttonStyle(.link)
-            .font(.caption)
-            .padding(12)
         }
     }
 }

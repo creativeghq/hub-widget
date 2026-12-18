@@ -209,6 +209,23 @@ final class PulseTests: XCTestCase {
         XCTAssertEqual(groups.sharing(records: 0).map(\.metrics.count), [1, 1, 1], "a figure is never dropped for room")
     }
 
+    func testQuickFillReadsWhatThePlatformSends() throws {
+        let hit = try JSONDecoder().decode(KnowledgeHit.self, from: Data(#"{"doc_id":"d","title":"Company","category_name":null,"passage":"x","lines":[{"kind":"line","text":"Phone: 210","parts":[{"label":"Phone","text":"210"}]}]}"#.utf8))
+        XCTAssertEqual(hit.lines.first?.parts.first, FillLine.Part(text: "210", label: "Phone"))
+        XCTAssertNil(hit.categoryName)
+    }
+
+    func testTemplateBlanksAreAskedOnceAndAnEmptyOneStays() {
+        let t = MessageTemplate(id: "1", name: "Hi", body: "Hi {first_name}, {first_name} {iban}", shared: false, mine: true)
+        XCTAssertEqual(t.blanks, ["first_name", "iban"])
+        XCTAssertEqual(t.filled(["first_name": "Maria", "iban": " "]), "Hi Maria, Maria {iban}")
+    }
+
+    func testSearchFindsGreekWithoutAccents() {
+        XCTAssertTrue(QuickFillText.matches("Πλακάκια Δαπέδου ΚΑΙ ΤΟΙΧΟΥΣ", QuickFillText.words("πλακακια τοίχους")))
+        XCTAssertFalse(QuickFillText.matches("Πλακάκια", QuickFillText.words("ξύλο")))
+    }
+
     func testAppointmentsIsASection() {
         XCTAssertEqual(SectionStyle.label("appointments"), "Appointments")
         XCTAssertEqual(SectionStyle.symbol("appointments"), "calendar")

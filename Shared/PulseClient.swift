@@ -59,9 +59,9 @@ struct PulseClient {
         try await send(query: query, body: nil)
     }
 
-    private func send(query: [URLQueryItem], body: [String: Any]?) async throws -> Data {
+    func send(to function: String = "workspace-pulse", query: [URLQueryItem], body: [String: Any]?) async throws -> Data {
         guard !apiKey.isEmpty else { throw PulseError.noKey }
-        guard var comps = URLComponents(string: apiBase + "/workspace-pulse") else { throw PulseError.badURL }
+        guard var comps = URLComponents(string: apiBase + "/" + function) else { throw PulseError.badURL }
         if !query.isEmpty {
             comps.queryItems = query
             // URLComponents leaves `+` alone and servers read it as a space: `+00:00` offsets broke `since`.
