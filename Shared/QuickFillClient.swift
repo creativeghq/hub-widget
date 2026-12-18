@@ -38,7 +38,7 @@ struct MessageTemplate: Codable, Identifiable, Equatable {
         body.replacing(Self.blank) { m in HubStore.nonEmpty(values[String(m.1)]) ?? String(m.0) }
     }
 
-    private static var blank: Regex<(Substring, Substring)> { /\{([A-Za-z][A-Za-z0-9_]{0,30})\}/ }
+    private static var blank: Regex<(Substring, Substring)> { #/\{([A-Za-z][A-Za-z0-9_]{0,30})\}/# }
 }
 
 enum QuickFillText {

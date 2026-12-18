@@ -8,6 +8,7 @@ on:
       - scripts/render_glass.swift
       - scripts/render_widgets.swift
       - scripts/render_panel.swift
+      - Shared/QuickFillClient.swift
       - HubWidget/QuickFillView.swift
       - HubWidget/Paster.swift
       - .github/workflows/glass-preview.yml
