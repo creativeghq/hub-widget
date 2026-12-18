@@ -6,6 +6,7 @@ on:
     paths:
       - HubWidgetExtension/Glass.swift
       - scripts/render_glass.swift
+      - scripts/render_widgets.swift
       - .github/workflows/glass-preview.yml
 
 jobs:
@@ -17,7 +18,12 @@ jobs:
         run: |
           swiftc -parse-as-library -o render Shared/*.swift HubWidgetExtension/Glass.swift scripts/render_glass.swift
           ./render
+          swiftc -parse-as-library -o render-widgets Shared/*.swift \
+            $(ls HubWidgetExtension/*.swift | grep -v HubWidgets.swift) scripts/render_widgets.swift
+          ./render-widgets
       - uses: actions/upload-artifact@v4
         with:
           name: glass-preview
-          path: glass-preview.png
+          path: |
+            glass-preview.png
+            widgets-*.png

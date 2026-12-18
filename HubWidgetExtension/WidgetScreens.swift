@@ -69,6 +69,8 @@ struct OverviewView: View {
     var body: some View {
         if entry.pulse == nil {
             MessageView.forMissing(entry)
+        } else if entry.drill == DrillState.attention {
+            AttentionView(entry: entry, accent: accent)
         } else if let key = entry.drill, let section = entry.pulse?.section(key) {
             DrillView(entry: entry, section: section, accent: accent)
         } else {
@@ -94,23 +96,26 @@ struct OverviewView: View {
     }
 
     private var header: some View {
+        ViewThatFits(in: .horizontal) {
+            headerRow(showsAge: family == .systemMedium)
+            headerRow(showsAge: false)
+        }
+    }
+
+    private func headerRow(showsAge: Bool) -> some View {
         HStack(spacing: 6) {
             Text("Hub").font(family == .systemMedium ? .subheadline.weight(.bold) : .headline)
-            if family == .systemMedium {
+            if showsAge {
                 Text(Fmt.ago(entry.pulse?.asOf)).font(.caption2).foregroundStyle(.tertiary)
             }
             Spacer()
             if entry.canAddLead { AddLeadButton(accent: accent) }
-            let n = entry.pulse?.attention ?? 0
+            let n = sections.attentionFigures.count
             if n == 0 {
                 Label("All clear", systemImage: "checkmark.circle").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             } else {
-                HStack(spacing: 4) {
-                    Circle().fill(.red).frame(width: 6, height: 6)
-                    Text("\(n) need\(n == 1 ? "s" : "") attention")
-                }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                Button(intent: OpenSectionIntent(section: DrillState.attention)) { AttentionChip(count: n) }
+                    .buttonStyle(.plain)
             }
         }
     }
@@ -243,6 +248,90 @@ struct DrillView: View {
                         ItemList(items: section.items, limit: n, accent: accent, moreURL: section.url,
                                  workspaceId: entry.workspaceId)
                     }
+                }
+            }
+        }
+    }
+}
+
+/// The overview zoomed into what needs attention: every flagged figure, and the records behind it where
+/// there is room. The header's count is the number of figures listed here.
+struct AttentionView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: PulseEntry
+    let accent: Color
+
+    private var groups: [AttentionGroup] { entry.visibleSections.attentionGroups }
+    private var figures: [AttentionFigure] { entry.visibleSections.attentionFigures }
+    private var unread: [String] { entry.visibleSections.filter(\.failed).map(\.title) }
+    private var columns: Int { family == .systemExtraLarge ? 2 : 1 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 8) {
+                Button(intent: CloseSectionIntent()) {
+                    HeaderChip(text: "All", symbol: "chevron.left", accent: accent)
+                }
+                .buttonStyle(.plain)
+                Text("Needs Attention").font(.subheadline.weight(.semibold)).lineLimit(1)
+                Spacer(minLength: 4)
+                if !figures.isEmpty {
+                    Text("\(figures.count)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(accent)
+                }
+            }
+            if !unread.isEmpty { FailedNote(text: "Could not read \(unread.joined(separator: ", ")).") }
+            list.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            if family != .systemMedium { Footer(entry: entry, accent: accent) }
+        }
+        .padding(.vertical, 2)
+    }
+
+    @ViewBuilder
+    private var list: some View {
+        if figures.isEmpty {
+            Label("Nothing needs attention right now.", systemImage: "checkmark.circle")
+                .font(.caption).foregroundStyle(.secondary)
+        } else if family == .systemMedium {
+            ViewThatFits(in: .vertical) {
+                grid(figures, columns: 1)
+                grid(figures, columns: 2)
+                grid(figures, columns: 3, spacing: 3)
+                shortened(columns: 3, rows: 3)
+                shortened(columns: 3, rows: 2)
+            }
+        } else {
+            ViewThatFits(in: .vertical) {
+                panels(records: 4)
+                panels(records: 3)
+                panels(records: 2)
+                panels(records: 1)
+                panels(records: 0)
+                grid(figures, columns: 2)
+                shortened(columns: 2, rows: 5)
+            }
+        }
+    }
+
+    private func panels(records: Int) -> some View {
+        TileGrid(items: groups, columns: columns, vSpacing: 6) {
+            AttentionPanel(group: $0, records: records, accent: accent, workspaceId: entry.workspaceId)
+        }
+    }
+
+    private func grid(_ shown: [AttentionFigure], columns: Int, spacing: CGFloat = 5) -> some View {
+        TileGrid(items: shown, columns: columns, hSpacing: 5, vSpacing: spacing) { f in
+            AttentionRow(figure: f, accent: accent).tile(accent)
+        }
+    }
+
+    private func shortened(columns: Int, rows: Int) -> some View {
+        let shown = Array(figures.prefix(columns * rows))
+        return VStack(alignment: .leading, spacing: 3) {
+            grid(shown, columns: columns, spacing: 3)
+            if figures.count > shown.count {
+                Link(destination: HubStore.widgetLink("/")) {
+                    Label("+\(figures.count - shown.count) more in Hub", systemImage: "arrow.up.right")
+                        .font(.caption2.weight(.medium)).foregroundStyle(accent)
                 }
             }
         }

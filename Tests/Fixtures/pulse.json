@@ -1,7 +1,7 @@
 {
   "ok": true,
   "as_of": "2026-11-02T17:50:36.266712+00:00",
-  "attention": 2,
+  "attention": 1,
   "workspace": { "id": "daf19ffb-2b3f-4ee7-a726-c5a002e13c02", "name": "Demo workspace" },
   "workspaces": [
     { "id": "daf19ffb-2b3f-4ee7-a726-c5a002e13c02", "name": "Demo workspace" },

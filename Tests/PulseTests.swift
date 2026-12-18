@@ -46,7 +46,7 @@ final class PulseTests: XCTestCase {
         let data = try JSONEncoder.pulse.encode(pulse)
         let again = try JSONDecoder.pulse.decode(Pulse.self, from: data)
         XCTAssertEqual(again.sections, pulse.sections)
-        XCTAssertEqual(again.attention, pulse.attention)
+        XCTAssertEqual(again.sections.attentionFigures, pulse.sections.attentionFigures)
         XCTAssertNotNil(again.asOf)
     }
 
@@ -149,6 +149,42 @@ final class PulseTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder.pulse.decode(PulseSection.self, from: Data(json.utf8)).badge, "3")
         let failed = try JSONDecoder.pulse.decode(PulseSection.self, from: Data(#"{"key":"hr","status":"failed"}"#.utf8))
         XCTAssertEqual(failed.badge, "!", "a section that could not be read says so, never a blank icon")
+    }
+
+    private func section(_ json: String) throws -> PulseSection {
+        try JSONDecoder.pulse.decode(PulseSection.self, from: Data(json.utf8))
+    }
+
+    func testTheAttentionListHoldsWhatTheServerCounts() throws {
+        struct Count: Decodable { let attention: Int }
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "pulse", withExtension: "json"))
+        XCTAssertEqual(try fixture().sections.attentionFigures.count,
+                       try JSONDecoder().decode(Count.self, from: Data(contentsOf: url)).attention)
+        let sample = try XCTUnwrap(SamplePulse.value)
+        XCTAssertEqual(sample.orderedSections.attentionFigures.count,
+                       try JSONDecoder().decode(Count.self, from: Data(SamplePulse.json.utf8)).attention)
+        let ids = sample.sections.attentionFigures.map(\.id)
+        XCTAssertEqual(Set(ids).count, ids.count)
+    }
+
+    func testTheAttentionListSkipsZerosAndTodaysRepeats() throws {
+        let today = try section(#"{"key":"today","status":"ok","url":"/","metrics":[{"key":"late","label":"Late","value":2,"kind":"count","tone":"attention"}]}"#)
+        let deals = try section(#"{"key":"deals","status":"ok","url":"/crm?tab=pipeline","metrics":[{"key":"past_close","label":"Past close date","value":0,"kind":"count","tone":"attention"}]}"#)
+        XCTAssertTrue([today, deals].attentionFigures.isEmpty)
+        XCTAssertEqual([today].attentionFigures.map(\.id), ["today.late"], "a widget showing only Today still says it is late")
+        XCTAssertTrue([PulseSection]().attentionFigures.isEmpty)
+    }
+
+    func testAnAttentionFigureOpensItsOwnPage() throws {
+        let crm = try section(#"{"key":"crm","status":"ok","url":"/crm","metrics":[{"key":"followups_due","label":"Lead follow-ups due","value":2,"kind":"count","tone":"attention","url":"/crm"}],"#
+            + #""items":[{"title":"Maria","url":"/crm?tab=leads","tone":"attention"},{"title":"Eleni","url":"/crm?tab=leads","tone":"attention"},{"title":"Nikos","url":"/crm?tab=leads"}]}"#)
+        let finance = try section(#"{"key":"finance","status":"ok","url":"/finance?tab=ar","metrics":[{"key":"mydata_failed","label":"myDATA not accepted","value":1,"kind":"count","tone":"attention","url":"/finance?tab=mydata_transmissions"}],"#
+            + #""items":[{"title":"INV-1","url":"/finance?tab=ar","tone":"attention"}]}"#)
+        let tasks = try section(#"{"key":"tasks","status":"ok","url":"/projects/my-tasks","metrics":[{"key":"overdue","label":"Overdue","value":1,"kind":"count","tone":"attention","url":"/projects/my-tasks"}],"#
+            + #""items":[{"title":"Fit doors","url":"/projects/1","tone":"attention"}]}"#)
+        XCTAssertEqual([crm, finance, tasks].attentionFigures.map(\.url),
+                       ["/crm?tab=leads", "/finance?tab=mydata_transmissions", "/projects/my-tasks"])
+        XCTAssertEqual([crm].attentionGroups.first?.items.map(\.title), ["Maria", "Eleni"])
     }
 
     func testAppointmentsIsASection() {

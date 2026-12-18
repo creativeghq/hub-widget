@@ -5,14 +5,13 @@ struct Pulse: Codable, Equatable {
     let ok: Bool
     let workspace: WorkspaceRef?
     let asOf: Date?
-    let attention: Int
     let sections: [PulseSection]
     let unavailable: [UnavailableSection]
     let workspaces: [WorkspaceRef]
     let layout: WidgetLayout
 
     enum CodingKeys: String, CodingKey {
-        case ok, workspace, attention, sections, unavailable, workspaces, layout
+        case ok, workspace, sections, unavailable, workspaces, layout
         case asOf = "as_of"
     }
 
@@ -21,7 +20,6 @@ struct Pulse: Codable, Equatable {
         ok = try c.decodeIfPresent(Bool.self, forKey: .ok) ?? false
         workspace = try c.decodeIfPresent(WorkspaceRef.self, forKey: .workspace)
         asOf = try c.decodeIfPresent(Date.self, forKey: .asOf)
-        attention = try c.decodeIfPresent(Int.self, forKey: .attention) ?? 0
         sections = try c.decodeIfPresent([PulseSection].self, forKey: .sections) ?? []
         unavailable = try c.decodeIfPresent([UnavailableSection].self, forKey: .unavailable) ?? []
         workspaces = try c.decodeIfPresent([WorkspaceRef].self, forKey: .workspaces) ?? []
@@ -89,6 +87,50 @@ struct PulseSection: Codable, Equatable, Identifiable {
         items = try c.decodeIfPresent([PulseItem].self, forKey: .items) ?? []
         filters = (try? c.decodeIfPresent([PulseFilter].self, forKey: .filters)) ?? []
         series = (try? c.decodeIfPresent([PulsePoint].self, forKey: .series)) ?? []
+    }
+}
+
+/// One section's flagged figures, with the flagged records behind them.
+struct AttentionGroup: Equatable, Identifiable {
+    let section: PulseSection
+    let metrics: [PulseMetric]
+    let items: [PulseItem]
+
+    var id: String { section.key }
+
+    /// Where a figure opens. A figure carrying only the section's own page opens the tab its records are on.
+    func url(for metric: PulseMetric) -> String {
+        if let url = metric.url, url != section.url { return url }
+        let pages = Set(items.compactMap(\.url))
+        if pages.count == 1, let page = pages.first, page.hasPrefix(section.url + "?") { return page }
+        return section.url
+    }
+}
+
+/// One flagged figure as a row of its own.
+struct AttentionFigure: Equatable, Identifiable {
+    let section: PulseSection
+    let metric: PulseMetric
+    let url: String
+
+    var id: String { section.key + "." + metric.key }
+}
+
+extension Array where Element == PulseSection {
+    /// What needs attention, and the only source of its count. Today repeats other sections' records, so it
+    /// counts only when it is the one section shown.
+    var attentionGroups: [AttentionGroup] {
+        filter { $0.key != "today" || count == 1 }.compactMap { section in
+            let metrics = section.metrics.filter { $0.needsAttention && $0.value > 0 }
+            guard !metrics.isEmpty else { return nil }
+            return AttentionGroup(section: section, metrics: metrics, items: section.items.filter(\.needsAttention))
+        }
+    }
+
+    var attentionFigures: [AttentionFigure] {
+        attentionGroups.flatMap { g in
+            g.metrics.map { AttentionFigure(section: g.section, metric: $0, url: g.url(for: $0)) }
+        }
     }
 }
 

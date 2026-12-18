@@ -7,6 +7,8 @@ enum DrillState {
     private static let sectionKey = "drill.section"
     private static let atKey = "drill.at"
     static let timeout: TimeInterval = 10 * 60
+    /// Zoomed into what needs attention rather than into one section.
+    static let attention = "attention"
 
     static var current: String? {
         let d = UserDefaults.standard

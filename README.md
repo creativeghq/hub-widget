@@ -6,6 +6,11 @@ and opens the right page in the web app when you click a figure.
 
 ![Build](https://github.com/creativeghq/hub-widget/actions/workflows/build.yml/badge.svg)
 
+## What's new in 1.4.12
+
+- **Fixed: "needs attention" did nothing when clicked.** It now opens a list of everything that is
+  waiting; click a line to open it in Hub. The count always matches the list.
+
 ## What's new in 1.4.11
 
 - **Fixed: the widget could disappear after updating.** The automatic refresh added in 1.4.10 is
@@ -48,7 +53,7 @@ Earlier versions: [CHANGELOG.md](CHANGELOG.md) · [Download the latest](https://
 
 ```
 ┌─ Hub overview (large) ─────────────────────────────────┐
-│ Hub                        + Lead  ● 4 need attention  │
+│ Hub                        + Lead  ● 4 need attention ›│
 │ ┌ ✓ My tasks       2 › ┐  ┌ 👥 Leads          3 › ┐    │
 │ │ ○ Measure kitchen    │  │ ▍Maria Papadopoulou  │    │
 │ │   Overdue · 30 Oct   │  │   Bathroom renovation│    │
@@ -79,6 +84,8 @@ month's figures, a 14-day sales chart and your top customers.
 - **Orange means attention.** Overdue invoices, overdue tasks, rent overdue, time off waiting for
   approval, myDATA documents not accepted, lead follow-ups due, open inbox conversations. The server
   decides what counts as attention; the widget only colours it.
+- **Click "needs attention".** The count at the top opens the list of every flagged figure with the
+  records behind it. Click one to open it in Hub; **‹ All** goes back.
 - **Click to drill down.** In the overview, click a section and the widget shows its list:
   your open tasks, active projects with status and deadline, pending and recently accepted
   quotes with amount, overdue invoices, open deals, upcoming viewings, low-stock items, time off

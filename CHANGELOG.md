@@ -2,6 +2,14 @@
 
 Newest first. Each release's GitHub page opens with its entry from this file.
 
+## 1.4.12 — 18 Dec 2026
+
+- **Fixed: "needs attention" did nothing when clicked.** It now opens a list of everything that is
+  waiting, such as overdue invoices, overdue tasks and follow-ups due. Click a line to open it in Hub;
+  **‹ All** goes back.
+- **The count matches the list.** It counts the sections your widget shows, so a widget limited to a
+  few sections no longer counts the others.
+
 ## 1.4.11 — 4 Nov 2026
 
 - **Fixed: the widget could disappear after updating.** The automatic refresh added in 1.4.10 is

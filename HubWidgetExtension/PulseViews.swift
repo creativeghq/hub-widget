@@ -401,6 +401,78 @@ struct HeaderChip: View {
     }
 }
 
+/// The overview's count of what needs attention; clicking it lists them.
+struct AttentionChip: View {
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Circle().fill(.red).frame(width: 6, height: 6)
+            Text("\(count) need\(count == 1 ? "s" : "") attention").lineLimit(1)
+            Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(.tertiary)
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 7).padding(.vertical, 3)
+        .glass(radius: 8)
+        .contentShape(Rectangle())
+    }
+}
+
+/// One flagged figure: what it is, its section where there is room, how many. Opens its page.
+struct AttentionRow: View {
+    let figure: AttentionFigure
+    let accent: Color
+
+    var body: some View {
+        Link(destination: HubStore.widgetLink(figure.url)) {
+            HStack(spacing: 6) {
+                AppIcon(key: figure.section.key, size: 16)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 5) {
+                        label
+                        Text(figure.section.shortTitle).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    label.minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 2)
+                Text(Fmt.value(figure.metric)).font(.caption.weight(.bold)).monospacedDigit().foregroundStyle(accent)
+            }
+            .padding(.horizontal, 7).padding(.vertical, 3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("\(figure.section.title), \(figure.metric.label), \(Fmt.value(figure.metric))")
+    }
+
+    private var label: some View {
+        Text(figure.metric.label).font(.caption.weight(.medium)).lineLimit(1)
+    }
+}
+
+/// A section's flagged figures with the records behind them.
+struct AttentionPanel: View {
+    let group: AttentionGroup
+    let records: Int
+    let accent: Color
+    var workspaceId: String? = nil
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(group.metrics) { m in
+                AttentionRow(figure: AttentionFigure(section: group.section, metric: m, url: group.url(for: m)),
+                             accent: accent)
+            }
+            ForEach(group.items.prefix(records)) { item in
+                Divider().overlay(Look.hairline).padding(.leading, 22)
+                MiniRow(item: item, accent: accent, workspaceId: workspaceId).padding(.horizontal, 8)
+            }
+        }
+        .padding(.vertical, 2)
+        .tile(accent)
+    }
+}
+
 /// Opens the menu-bar app's form; a widget cannot take typing itself.
 struct AddLeadButton: View {
     let accent: Color

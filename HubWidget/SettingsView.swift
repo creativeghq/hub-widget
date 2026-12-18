@@ -81,7 +81,7 @@ struct SettingsView: View {
             Section {
                 Step(n: 3, title: "Add the widget",
                      text: "Right-click the desktop → Edit Widgets… → search “Hub” → drag Hub overview or Hub section onto the desktop. Right-click it → Edit, and paste the same key into API key — once; further Hub widgets reuse it.")
-                Text("In the overview, click a section to see its list (projects, pending quotes, tasks…); click a row to open it in the browser. ‹ All goes back.")
+                Text("In the overview, click a section to see its list (projects, pending quotes, tasks…); click a row to open it in the browser. Click “needs attention” at the top to see everything that is waiting. ‹ All goes back.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 

@@ -4,7 +4,7 @@ import Foundation
 enum SamplePulse {
     static let json = """
     {"ok":true,"workspace":{"id":"00000000-0000-0000-0000-000000000000","name":"Your workspace"},
-     "as_of":"2026-11-02T09:00:00+00:00","attention":4,
+     "as_of":"2026-11-02T09:00:00+00:00","attention":6,
      "sections":[
       {"key":"tasks","title":"My tasks","status":"ok","url":"/projects/my-tasks",
        "filters":[{"key":"overdue","label":"Overdue","count":2},{"key":"today","label":"Today","count":1},
