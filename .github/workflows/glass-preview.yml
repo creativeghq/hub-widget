@@ -3,6 +3,8 @@ name: Glass preview
 on:
   workflow_dispatch:
   push:
+    # Not on release tags: the same commit was already drawn on main.
+    branches: [main]
     paths:
       - HubWidgetExtension/Glass.swift
       - scripts/render_glass.swift
