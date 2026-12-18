@@ -267,7 +267,7 @@ struct FillLineRow: View {
         if line.kind == "line" {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 ForEach(Array(line.parts.enumerated()), id: \.offset) { _, part in
-                    if let label = part.label { Text(label).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1) }
+                    if let label = part.label { Text(label).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1).padding(.leading, 6) }
                     Button { use(part.text) } label: {
                         Text(part.text).font(.system(size: 13)).multilineTextAlignment(.leading).lineLimit(4)
                     }
@@ -281,12 +281,14 @@ struct FillLineRow: View {
                         .help("Fill the whole line").accessibilityLabel("Fill the whole line")
                 }
             }
+            // The first part's hover shape overhangs, so its text lines up with the title above.
+            .padding(.leading, -6)
             .contentShape(Rectangle())
             .onHover { over = $0 }
         } else {
             Text(line.text).font(.system(size: line.kind == "heading" ? 13 : 11, weight: .semibold))
                 .foregroundStyle(line.kind == "heading" ? .primary : .secondary)
-                .padding(.top, 6).padding(.horizontal, 6)
+                .padding(.top, 6)
         }
     }
 }

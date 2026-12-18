@@ -24,7 +24,7 @@ struct PanelView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         // Keeps text readable over a bright or busy desktop.
-        .background(dark ? Color.black.opacity(0.28) : Color.white.opacity(0.35))
+        .background(dark ? Color.black.opacity(0.06) : Color.white.opacity(0.04))
         .overlay(RoundedRectangle(cornerRadius: GlassPanel.radius, style: .continuous)
             .strokeBorder(LinearGradient(colors: [.white.opacity(dark ? 0.30 : 0.95), .white.opacity(dark ? 0.08 : 0.35)],
                                          startPoint: .top, endPoint: .bottom), lineWidth: 1).allowsHitTesting(false))

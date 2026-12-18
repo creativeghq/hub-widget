@@ -81,6 +81,7 @@ struct RenderPanel {
         if page == "search" { model.query = "delivery" }
         try await Task.sleep(for: .milliseconds(1200))
         // The sample key is refused, so the sample data goes in after the calls have failed.
+        for _ in 0..<40 where page == "search" && model.searching { try await Task.sleep(for: .milliseconds(250)) }
         model.error = nil
         model.searching = false
         model.templates = [template]

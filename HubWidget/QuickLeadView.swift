@@ -92,10 +92,14 @@ struct QuickLeadView: View {
     private var followUp: some View {
         VStack(spacing: 0) {
             FieldRow(label: "Came In By") {
-                Picker("Came In By", selection: $model.draft.source) {
-                    ForEach(LeadDraft.sources, id: \.key) { Text($0.label).tag($0.key) }
+                HStack(spacing: 4) {
+                    Spacer()
+                    Picker("Came In By", selection: $model.draft.source) {
+                        ForEach(LeadDraft.sources, id: \.key) { Text($0.label).tag($0.key) }
+                    }
+                    .labelsHidden().buttonStyle(.plain).fixedSize()
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary).allowsHitTesting(false)
                 }
-                .labelsHidden().buttonStyle(.plain).fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
             }
             RowDivider()
             FieldRow(label: "Follow Up") {

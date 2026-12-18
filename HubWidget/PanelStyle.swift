@@ -13,7 +13,7 @@ struct Raised<S: InsettableShape>: ViewModifier {
             .overlay(shape.strokeBorder(LinearGradient(
                 colors: [.white.opacity(dark ? 0.22 : 0.9), .white.opacity(dark ? 0.05 : 0.25)],
                 startPoint: .top, endPoint: .bottom), lineWidth: 0.75).allowsHitTesting(false))
-            .overlay(shape.strokeBorder(Color.black.opacity(dark ? 0 : 0.07), lineWidth: 0.5).allowsHitTesting(false))
+            .overlay(shape.strokeBorder(Color.black.opacity(dark ? 0 : 0.10), lineWidth: 0.5).allowsHitTesting(false))
     }
 }
 
@@ -131,7 +131,7 @@ struct FieldRow<Field: View>: View {
 }
 
 struct RowDivider: View {
-    var body: some View { Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 0.5).padding(.leading, 12) }
+    var body: some View { Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1).padding(.leading, 12) }
 }
 
 struct SectionTitle: View {
@@ -171,7 +171,7 @@ struct BarStyle: ViewModifier {
         content
             .padding(.horizontal, 14).frame(height: 60).frame(maxWidth: .infinity)
             .background(Color.white.opacity(0.06))
-            .overlay(alignment: .bottom) { Rectangle().fill(Color.primary.opacity(0.10)).frame(height: 0.5) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1) }
     }
 }
 
