@@ -453,7 +453,6 @@ struct AttentionRow: View {
 /// A section's flagged figures with the records behind them.
 struct AttentionPanel: View {
     let group: AttentionGroup
-    let records: Int
     let accent: Color
     var workspaceId: String? = nil
 
@@ -463,7 +462,7 @@ struct AttentionPanel: View {
                 AttentionRow(figure: AttentionFigure(section: group.section, metric: m, url: group.url(for: m)),
                              accent: accent)
             }
-            ForEach(group.items.prefix(records)) { item in
+            ForEach(group.items) { item in
                 Divider().overlay(Look.hairline).padding(.leading, 22)
                 MiniRow(item: item, accent: accent, workspaceId: workspaceId).padding(.horizontal, 8)
             }

@@ -187,6 +187,21 @@ final class PulseTests: XCTestCase {
         XCTAssertEqual([crm].attentionGroups.first?.items.map(\.title), ["Maria", "Eleni"])
     }
 
+    func testRecordsAreSharedBetweenTheFlaggedSections() throws {
+        let metric = #""metrics":[{"key":"n","label":"N","value":3,"kind":"count","tone":"attention"}]"#
+        func items(_ n: Int) -> String {
+            (0..<n).map { #"{"title":"R\#($0)","url":"/r/\#($0)","tone":"attention"}"# }.joined(separator: ",")
+        }
+        let groups = try [
+            section("{\"key\":\"tasks\",\"status\":\"ok\",\(metric),\"items\":[\(items(5))]}"),
+            section("{\"key\":\"inbox\",\"status\":\"ok\",\(metric),\"items\":[]}"),
+            section("{\"key\":\"deals\",\"status\":\"ok\",\(metric),\"items\":[\(items(1))]}"),
+        ].attentionGroups
+        XCTAssertEqual(groups.sharing(records: 4).map(\.items.count), [3, 0, 1])
+        XCTAssertEqual(groups.sharing(records: 99).map(\.items.count), [5, 0, 1])
+        XCTAssertEqual(groups.sharing(records: 0).map(\.metrics.count), [1, 1, 1], "a figure is never dropped for room")
+    }
+
     func testAppointmentsIsASection() {
         XCTAssertEqual(SectionStyle.label("appointments"), "Appointments")
         XCTAssertEqual(SectionStyle.symbol("appointments"), "calendar")

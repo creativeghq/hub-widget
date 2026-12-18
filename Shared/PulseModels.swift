@@ -134,6 +134,25 @@ extension Array where Element == PulseSection {
     }
 }
 
+extension Array where Element == AttentionGroup {
+    /// The same groups holding at most `total` records between them, dealt one per section in turn.
+    func sharing(records total: Int) -> [AttentionGroup] {
+        var given = map { _ in 0 }
+        var left = total
+        while left > 0 {
+            let before = left
+            for i in indices where left > 0 && given[i] < self[i].items.count {
+                given[i] += 1
+                left -= 1
+            }
+            if left == before { break }
+        }
+        return zip(self, given).map { group, n in
+            AttentionGroup(section: group.section, metrics: group.metrics, items: Array<PulseItem>(group.items.prefix(n)))
+        }
+    }
+}
+
 struct PulseMetric: Codable, Equatable, Identifiable {
     let key: String
     let label: String

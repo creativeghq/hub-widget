@@ -301,7 +301,10 @@ struct AttentionView: View {
             }
         } else {
             ViewThatFits(in: .vertical) {
-                panels(records: 4)
+                panels(records: 12)
+                panels(records: 9)
+                panels(records: 7)
+                panels(records: 5)
                 panels(records: 3)
                 panels(records: 2)
                 panels(records: 1)
@@ -313,8 +316,8 @@ struct AttentionView: View {
     }
 
     private func panels(records: Int) -> some View {
-        TileGrid(items: groups, columns: columns, vSpacing: 6) {
-            AttentionPanel(group: $0, records: records, accent: accent, workspaceId: entry.workspaceId)
+        TileGrid(items: groups.sharing(records: records), columns: columns, vSpacing: 6) {
+            AttentionPanel(group: $0, accent: accent, workspaceId: entry.workspaceId)
         }
     }
 

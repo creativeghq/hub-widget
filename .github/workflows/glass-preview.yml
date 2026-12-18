@@ -18,9 +18,9 @@ jobs:
         run: |
           swiftc -parse-as-library -o render Shared/*.swift HubWidgetExtension/Glass.swift scripts/render_glass.swift
           ./render
-          # widgetFamily is read-only outside WidgetKit, so the preview copy reads a settable twin.
+          # widgetFamily is read-only outside WidgetKit and ImageRenderer cannot draw a Link: the preview copy uses twins.
           cp -R HubWidgetExtension preview && rm preview/HubWidgets.swift
-          sed -i '' 's/\\.widgetFamily/\\.previewFamily/' preview/*.swift
+          sed -i '' 's/\\.widgetFamily/\\.previewFamily/; s/Link(destination:/PreviewLink(destination:/' preview/*.swift
           swiftc -parse-as-library -o render-widgets Shared/*.swift preview/*.swift scripts/render_widgets.swift
           ./render-widgets
       - uses: actions/upload-artifact@v4

@@ -13,6 +13,13 @@ extension EnvironmentValues {
     }
 }
 
+struct PreviewLink<Label: View>: View {
+    let destination: URL
+    @ViewBuilder let label: () -> Label
+
+    var body: some View { label() }
+}
+
 /// Every section flagged at once: the most the attention list ever has to hold.
 private let crowded: Pulse? = {
     func metric(_ key: String, _ label: String) -> [String: Any] {
