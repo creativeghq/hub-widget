@@ -145,6 +145,13 @@ struct PlatformNotification: Decodable, Identifiable {
     /// The platform area it is about (see `SectionStyle`), derived on the server.
     let category: String?
 
+    var date: Date? {
+        guard let createdAt else { return nil }
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f.date(from: createdAt) ?? ISO8601DateFormatter().date(from: createdAt)
+    }
+
     enum CodingKeys: String, CodingKey {
         case id, type, title, body, category
         case actionUrl = "action_url"

@@ -9,13 +9,17 @@ on:
       - scripts/render_widgets.swift
       - scripts/render_panel.swift
       - Shared/QuickFillClient.swift
-      - HubWidget/QuickFillView.swift
-      - HubWidget/Paster.swift
+      - HubWidget/*.swift
       - .github/workflows/glass-preview.yml
 
 jobs:
   render:
-    runs-on: macos-15
+    # 15 shows the blur, 26 the system's Liquid Glass.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Render
@@ -27,11 +31,11 @@ jobs:
           sed -i '' 's/\\.widgetFamily/\\.previewFamily/; s/Link(destination:/PreviewLink(destination:/' preview/*.swift
           swiftc -parse-as-library -o render-widgets Shared/*.swift preview/*.swift scripts/render_widgets.swift
           ./render-widgets
-          swiftc -parse-as-library -o render-panel Shared/*.swift HubWidget/Paster.swift HubWidget/QuickFillView.swift scripts/render_panel.swift
+          swiftc -parse-as-library -o render-panel Shared/*.swift HubWidget/{DeepLink,GlassPanel,PanelStyle,PanelView,Paster,QuickFillView,QuickLeadView}.swift scripts/render_panel.swift
           ./render-panel
       - uses: actions/upload-artifact@v4
         with:
-          name: glass-preview
+          name: glass-preview-${{ matrix.os }}
           path: |
             glass-preview.png
             widgets-*.png

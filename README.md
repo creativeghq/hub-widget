@@ -6,6 +6,11 @@ and opens the right page in the web app when you click a figure.
 
 ![Build](https://github.com/creativeghq/hub-widget/actions/workflows/build.yml/badge.svg)
 
+## What's new in 1.4.14
+
+- **New look for the top-bar panel.** A floating glass card in light and dark, with redrawn tabs, cards
+  and buttons. Settings, updates and Quit moved into the **…** menu; the round **+** adds a lead.
+
 ## What's new in 1.4.13
 
 - **New: Quick Fill in the top bar.** A second tab next to Notifications: search your knowledge base

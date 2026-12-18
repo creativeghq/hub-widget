@@ -2,6 +2,15 @@
 
 Newest first. Each release's GitHub page opens with its entry from this file.
 
+## 1.4.14 — 18 Dec 2026
+
+- **New look for the top-bar panel.** It is now a floating glass card, in light and dark: Liquid Glass
+  on macOS 26, the system blur on earlier versions.
+- **Tabs, cards and buttons redrawn.** Notifications show their area, its colour and when they arrived.
+  Settings, updates and Quit moved into the **…** menu; the round **+** adds a lead.
+- **Quick Fill shows where the text will go,** with that app's icon, and the app you were in stays in
+  front while the panel is open.
+
 ## 1.4.13 — 18 Dec 2026
 
 - **New: Quick Fill in the top bar.** The panel now has two tabs, **Notifications** and **Quick Fill**.

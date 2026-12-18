@@ -40,53 +40,73 @@ struct QuickLeadView: View {
     @FocusState private var nameFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Button { delegate.panelMode = .home } label: { Image(systemName: "chevron.left") }.buttonStyle(.plain)
-                Text("New lead").font(.headline)
+        VStack(spacing: 0) {
+            PageBar(title: "New Lead", back: { delegate.panelMode = .home }) {
+                Button("Open Leads") { NSWorkspace.shared.open(HubStore.appURL("/crm?tab=leads")!); close() }
+                    .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
             }
-            .padding([.horizontal, .top], 14)
-            Form {
-                Section {
-                    TextField("Name", text: $model.draft.name, prompt: Text("Required"))
-                        .focused($nameFocused)
-                    TextField("Phone", text: $model.draft.phone)
-                    TextField("Email", text: $model.draft.email)
-                    TextField("Company (optional)", text: $model.draft.company)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    person.card()
+                    request.card()
+                    followUp.card()
+                    if let error = model.error { ErrorNote(text: error) }
                 }
-                Section {
-                    TextField("What they want (optional)", text: $model.draft.request, axis: .vertical)
-                        .lineLimit(3...6)
-                    Picker("Came in by", selection: $model.draft.source) {
-                        ForEach(LeadDraft.sources, id: \.key) { Text($0.label).tag($0.key) }
-                    }
-                    Toggle("Follow up", isOn: $model.hasFollowUp)
-                    if model.hasFollowUp {
-                        DatePicker("On", selection: $model.followUp, displayedComponents: .date)
-                    }
-                    TextField("Estimated value (optional)", text: $model.draft.value)
-                }
+                .padding(14)
             }
-            .formStyle(.grouped)
-
-            if let error = model.error {
-                Label(error, systemImage: "exclamationmark.triangle")
-                    .font(.callout).foregroundStyle(.red)
-                    .padding(.horizontal, 20)
-            }
-
+            .scrollIndicators(.never)
             HStack(spacing: 8) {
-                Button("Open Leads") { NSWorkspace.shared.open(HubStore.appURL("/crm?tab=leads")!) }
                 Spacer()
                 if model.busy { ProgressView().controlSize(.small) }
-                Button("Cancel", role: .cancel) { close() }
-                    .keyboardShortcut(.cancelAction)
+                Button("Cancel", role: .cancel) { close() }.buttonStyle(GlassButtonStyle())
                 Button("Add lead") { Task { await model.save(delegate: delegate, close: close) } }
-                    .keyboardShortcut(.defaultAction)
+                    .buttonStyle(SolidButtonStyle()).keyboardShortcut(.defaultAction)
                     .disabled(model.busy || !model.draft.isValid)
             }
             .padding(14)
         }
         .onAppear { nameFocused = true }
+    }
+
+    private var person: some View {
+        VStack(spacing: 0) {
+            FieldRow(label: "Name") { TextField("", text: $model.draft.name, prompt: Text("Required")).focused($nameFocused) }
+            RowDivider()
+            FieldRow(label: "Phone") { TextField("", text: $model.draft.phone) }
+            RowDivider()
+            FieldRow(label: "Email") { TextField("", text: $model.draft.email) }
+            RowDivider()
+            FieldRow(label: "Company") { TextField("", text: $model.draft.company) }
+        }
+    }
+
+    private var request: some View {
+        VStack(spacing: 0) {
+            TextField("", text: $model.draft.request, prompt: Text("What do they want?"), axis: .vertical)
+                .textFieldStyle(.plain).font(.system(size: 13)).lineLimit(3...5).padding(12)
+            RowDivider()
+            FieldRow(label: "Est. Value") { TextField("", text: $model.draft.value, prompt: Text("€")) }
+        }
+    }
+
+    private var followUp: some View {
+        VStack(spacing: 0) {
+            FieldRow(label: "Came In By") {
+                Picker("Came In By", selection: $model.draft.source) {
+                    ForEach(LeadDraft.sources, id: \.key) { Text($0.label).tag($0.key) }
+                }
+                .labelsHidden().buttonStyle(.plain).fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            RowDivider()
+            FieldRow(label: "Follow Up") {
+                HStack {
+                    Spacer()
+                    if model.hasFollowUp {
+                        DatePicker("Follow Up", selection: $model.followUp, displayedComponents: .date).labelsHidden().datePickerStyle(.field)
+                    }
+                    Toggle("Follow Up", isOn: $model.hasFollowUp).labelsHidden().toggleStyle(.switch).controlSize(.small)
+                }
+            }
+        }
     }
 }
