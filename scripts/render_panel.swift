@@ -27,6 +27,7 @@ struct RenderPanel {
             let model = QuickFillModel()
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 440), styleMask: [.titled], backing: .buffered, defer: false)
             let view = NSHostingView(rootView: QuickFillView(model: model, delegate: AppDelegate()).frame(width: 360, height: 440).background(Color(nsColor: .windowBackgroundColor)))
+            window.isReleasedWhenClosed = false
             window.contentView = view
             window.makeKeyAndOrderFront(nil)
             model.page = page
